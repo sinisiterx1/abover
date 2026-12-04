@@ -132,8 +132,9 @@ export default function ListDetail() {
     }
     setCells((current) => ({ ...current, [key]: next }))
 
+    const alreadySaving = Boolean(timers.current[key])
     if (timers.current[key]) window.clearTimeout(timers.current[key])
-    setSaving((count) => count + 1)
+    if (!alreadySaving) setSaving((count) => count + 1)
 
     timers.current[key] = window.setTimeout(async () => {
       const { data, error } = await supabase

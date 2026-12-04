@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import {
   Bell,
   CalendarDays,
@@ -19,6 +19,7 @@ import {
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { useSettings } from '../../context/SettingsContext'
 import { cn, initials, todayISO } from '../../lib/utils'
 import { IconButton } from '../ui/primitives'
 import { GlobalSearch } from './GlobalSearch'
@@ -40,6 +41,7 @@ const MOBILE_NAV = NAV.slice(0, 5)
 
 export function AppShell() {
   const { profile, user, signOut } = useAuth()
+  const { prefs } = useSettings()
   const location = useLocation()
   const navigate = useNavigate()
   const [searchOpen, setSearchOpen] = useState(false)
@@ -112,6 +114,7 @@ export function AppShell() {
   )
 
   return (
+    <MotionConfig reducedMotion={prefs.animations ? 'never' : 'always'}>
     <div className="min-h-dvh bg-bg">
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[252px] flex-col border-r border-line/80 bg-bg/80 px-4 py-6 backdrop-blur-xl lg:flex">
@@ -348,6 +351,7 @@ export function AppShell() {
       <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
       <QuickAdd open={quickOpen} onClose={() => setQuickOpen(false)} />
     </div>
+    </MotionConfig>
   )
 }
 

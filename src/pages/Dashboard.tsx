@@ -55,7 +55,7 @@ export default function Dashboard() {
       supabase.from('calendar_entries').select('*').order('entry_date'),
       supabase.from('tasks').select('*').eq('completed', false).order('due_date', { nullsFirst: false }),
       supabase.from('examinations').select('*').order('exam_date'),
-      supabase.from('personal_lists').select('*').order('last_viewed_at', { ascending: false, nullsFirst: false }).limit(6),
+      supabase.from('personal_lists').select('*').order('last_viewed_at', { ascending: false, nullsFirst: false }),
       supabase.from('checklists').select('*, checklist_items(completed)'),
     ])
     setEntries((entriesRes.data ?? []) as CalendarEntry[])

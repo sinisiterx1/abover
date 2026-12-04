@@ -333,13 +333,14 @@ for each row execute function public.sync_task_calendar();
 -- Reminder generation (idempotent, per day)
 -- ---------------------------------------------------------------------------
 
-create or replace function public.abover_sync_reminders() returns int
+create or replace function public.abover_sync_reminders(p_days int default 7) returns int
 language plpgsql security definer set search_path = public as $$
 declare
   uid uuid := auth.uid();
   r record;
   added int := 0;
   affected bigint;
+  window_end date := current_date + greatest(coalesce(p_days, 7), 1);
 begin
   if uid is null then return 0; end if;
   for r in
@@ -349,7 +350,7 @@ begin
              e.name || ' is on ' || to_char(e.exam_date, 'DD Mon YYYY') as nbody,
              '/examinations' as nlink
       from public.examinations e
-      where e.user_id = uid and e.exam_date >= current_date and e.exam_date <= current_date + 7
+      where e.user_id = uid and e.exam_date >= current_date and e.exam_date <= window_end
       union all
       select 'task-' || t.id::text || '-' || current_date::text, 'Task due today', t.title, '/tasks'
       from public.tasks t
@@ -368,4 +369,4 @@ begin
   end loop;
   return added;
 end $$;
-grant execute on function public.abover_sync_reminders() to authenticated;
+grant execute on function public.abover_sync_reminders(int) to authenticated;

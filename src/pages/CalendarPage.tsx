@@ -7,7 +7,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
   addDays,
@@ -98,6 +98,14 @@ export default function CalendarPage() {
     }
   }, [user, load])
 
+  // Apply the saved default view once preferences have loaded.
+  const appliedDefaultView = useRef(false)
+  useEffect(() => {
+    if (appliedDefaultView.current) return
+    appliedDefaultView.current = true
+    setView(prefs.default_view ?? 'month')
+  }, [prefs.default_view])
+
   useEffect(() => {
     const dateParam = params.get('date')
     if (dateParam) {
@@ -136,9 +144,12 @@ export default function CalendarPage() {
   const selectedEntries = byDate.get(toISODate(selected)) ?? []
 
   function shift(direction: -1 | 1) {
-    if (view === 'month') setCursor(addMonths(cursor, direction))
-    else if (view === 'week') setCursor(addWeeks(cursor, direction))
-    else setCursor(addDays(cursor, direction))
+    if (view === 'month') return setCursor(addMonths(cursor, direction))
+    if (view === 'week') return setCursor(addWeeks(cursor, direction))
+    const next = addDays(cursor, direction)
+    setCursor(next)
+    setSelected(next)
+    setParams({ date: toISODate(next) })
   }
 
   function goToday() {

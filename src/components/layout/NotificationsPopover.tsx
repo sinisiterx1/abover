@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { BellOff, CheckCheck } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useSettings } from '../../context/SettingsContext'
 import { supabase } from '../../lib/supabase'
 import type { AppNotification } from '../../lib/types'
 import { cn, relativeTime } from '../../lib/utils'
@@ -14,6 +15,7 @@ export function NotificationsPopover({
   onUnreadChange: (count: number) => void
 }) {
   const navigate = useNavigate()
+  const { prefs } = useSettings()
   const [items, setItems] = useState<AppNotification[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -34,8 +36,14 @@ export function NotificationsPopover({
   }, [onUnreadChange])
 
   useEffect(() => {
-    void supabase.rpc('abover_sync_reminders').then(() => load())
-  }, [load])
+    if (!prefs.notifications) {
+      void load()
+      return
+    }
+    void supabase
+      .rpc('abover_sync_reminders', { p_days: prefs.reminder_days })
+      .then(() => load())
+  }, [load, prefs.notifications, prefs.reminder_days])
 
   async function markAllRead() {
     const unread = items.filter((item) => !item.read)
