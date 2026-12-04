@@ -110,7 +110,7 @@ npm run typecheck
   chat posting/reading, friend DMs, non-friend DM rejected by RLS, non-member cannot read a space
   chat, and leaderboard reads.
 - Test accounts and their data were deleted afterwards.
-- The deployed site serves the built SPA and the login screen renders.
+- The deployed site serves the rebuilt SPA (HTTP 200) and references the new bundle; the redesigned screens were not visually inspected in a browser.
 
 ## Known limitations
 
