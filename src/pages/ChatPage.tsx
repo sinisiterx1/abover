@@ -66,6 +66,11 @@ export default function ChatPage() {
         { event: 'INSERT', schema: 'public', table: 'messages' },
         (payload) => {
           const message = payload.new as Message
+          const mine =
+            message.sender_id === user.id ||
+            message.recipient_id === user.id ||
+            (message.space_id !== null && spaces.some((space) => space.id === message.space_id))
+          if (!mine) return
           if (message.sender_id !== user.id) playSound('message')
           setMessages((current) =>
             current.some((item) => item.id === message.id) ? current : [...current, message],
@@ -76,7 +81,7 @@ export default function ChatPage() {
     return () => {
       void supabase.removeChannel(channel)
     }
-  }, [user])
+  }, [user, spaces])
 
   const parsed = useMemo(() => {
     if (!threadParam?.startsWith('dm-')) {
