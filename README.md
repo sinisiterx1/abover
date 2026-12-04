@@ -1,134 +1,126 @@
 # ABOVER
 
-A quiet, complete personal productivity space: calendar, custom lists and tables, examinations, tasks, checklists, notes, profile and settings — built as one coherent application rather than a collection of trackers.
+A calm place for your days, your people and the goals you share.
 
 **Live:** https://abover-rqx5r0.freebuff.site
-**Repository:** https://github.com/sinisiterx1/abover
+**Repo:** https://github.com/sinisiterx1/abover
 
----
+ABOVER is a small social productivity app. It is not only for studying: use it for the gym,
+office work, side projects, daily to-dos or a simple time schedule — and do it with friends.
 
-## What's inside
+## What is inside
 
-| Area | What it does |
-| --- | --- |
-| **Calendar** | Month / week / day views, navigation, today highlighting, multiple entries per date, entry details, create–edit–delete, live updates. Entries are date-based (no start/end times). |
-| **Lists & tables** | Unlimited custom lists, each with a real editable table: add/rename/reorder/delete columns and rows, text / checkbox / number / date cells, debounced autosave, checkbox progress. |
-| **Examinations** | Add, edit, delete, upcoming + past sections, countdown, description and extra details. Each examination is synchronised to the calendar by the database. |
-| **Tasks** | Priorities, due dates, descriptions, subtasks, categories, search, pending/completed filters, grouped by overdue/today/week/later. Dated tasks appear on the calendar. |
-| **Checklists** | Unlimited checklists with items, reordering, completion tracking and progress bars. |
-| **Notes** | Rich text (headings, lists, task lists, quotes, bold/italic/strike), autosave, pin, archive, search. |
-| **Dashboard** | Greeting, today's entries, pending work, next examination countdown, mini calendar, recent lists, checklist progress, quick actions. |
-| **Profile** | Avatar upload (Supabase Storage), display name, username, bio, account details, password reset. |
-| **Settings** | Light/dark/system theme, six accent palettes, animation toggle, week start, default calendar view, reminders, full JSON data export, security. |
-| **Global extras** | Global search (⌘K / Ctrl+K), quick-add (N), notification centre, keyboard shortcuts, designed empty states and loading states. |
+- **Username accounts** — sign up and sign in with a username and password only. No email is
+  collected, shown or mailed.
+- **Home** — today’s focus, streak, weekly XP, friend wins, your spaces and the leaderboard top 3.
+- **Tasks** — dated to-dos with priorities, categories, subtasks, search and filters.
+- **Calendar** — month/week/day, date-only entries; dated tasks appear automatically through
+  database triggers (no duplicate copies).
+- **Notes** — rich text (Tiptap) with pin, archive and autosave.
+- **Spaces** — invite-only groups with an invite link/code, live group chat, shared goals and a
+  space leaderboard.
+- **Friends** — search by username, send/accept requests, remove friends, open a friend’s profile.
+- **Friend profiles** — avatar, status, bio, presence, XP, tasks done and recent completed tasks
+  (only visible to accepted friends).
+- **Chat** — real-time direct messages with friends plus every space room in one inbox.
+- **Profile** — avatar upload, display name, status and bio. Uploading a new picture deletes the
+  previous file from storage.
+- **Leaderboard** — weekly and all-time, filtered to everyone or just friends. 10 XP per completed
+  task.
+- **Settings** — light/dark/system, six accents, animation toggle, sound-effect toggle, password
+  change.
+- **Sound + motion** — generated WebAudio feedback (no audio assets) and Framer Motion transitions,
+  both switchable off.
+- Responsive phone / tablet / desktop layout with touch-friendly targets.
 
-## Tech
+## Stack
 
-- **React 18 + TypeScript + Vite 5**
-- **Tailwind CSS** with a custom design-token layer (light and dark, six accents)
-- **Supabase** — Postgres, Auth, Storage, Row Level Security
-- **date-fns**, **Framer Motion**, **Lucide**, **Tiptap**
-- Hosted as a static Vite build on **Freebuff Sites** (Cloudflare Workers + assets). No Vercel account was connected to this workspace, so the Vercel route was not used.
+React 18 + TypeScript + Vite, Tailwind CSS, Framer Motion, lucide-react, Tiptap.
+Supabase Postgres, Auth, Storage and Realtime. Hosted as a static SPA on Freebuff Sites.
 
-## Architecture
+## Accounts
 
-```
-src/
-  components/
-    calendar/      entry detail modal shared with the dashboard
-    layout/        app shell, sidebar, mobile nav, global search, quick add, notifications
-    ui/            design-system primitives and modals
-  context/         AuthContext, SettingsContext, ToastContext
-  lib/             supabase client, types, helpers, hooks
-  pages/           one file per feature area
-supabase/migrations/
-  0001_abover_schema.sql    tables, indexes, RLS, triggers, RPCs
-  0002_avatars_bucket.sql   storage bucket + policies
-deploy/            Worker entry + Sites manifest
-```
+Supabase Auth requires an email, so each username maps to a private synthetic address
+(`<username>@abover.app`) created by the client. It is never stored on the profile, exposed by the
+public profile view, or used to send mail. Email confirmation is disabled on the project so signup
+returns a session immediately, and the minimum password length is 8.
 
-### Database design
+Usernames are public, unique, lowercase and 3–20 characters (`a-z`, `0-9`, `_`). They are immutable
+after signup because they are the login identifier.
 
-Fifteen tables: `profiles`, `preferences`, `calendar_entries`, `examinations`, `task_categories`, `tasks`, `subtasks`, `checklists`, `checklist_items`, `notes`, `personal_lists`, `list_columns`, `list_rows`, `list_cells`, `notifications`.
+## Data model
 
-- Every owned row carries `user_id` with a foreign key to `auth.users` (`on delete cascade`).
-- Child tables (`subtasks`, `checklist_items`, `list_columns`, `list_rows`, `list_cells`) enforce ownership through their parent in RLS.
-- RLS is enabled on every table: `user_id = auth.uid()`. Anonymous reads return nothing and writes are rejected.
-- `calendar_entries` has a unique constraint on `(user_id, source_type, source_id)` and database triggers keep examination and task entries in sync. There is one calendar row per source item — never a manual duplicate.
-- Deleting an examination or task deletes its calendar row via trigger; deleting a list cascades its columns, rows and cells.
+Applied migrations live in `supabase/migrations`:
 
-### Single-account model
+- `0001_abover_schema.sql` — profiles, preferences, tasks/subtasks, calendar, notes, lists,
+  notifications, RLS and calendar sync triggers.
+- `0002_avatars_bucket.sql` — public avatar bucket with owner-scoped writes.
+- `0003_social.sql` — opens registration, removes the single-account guard, adds `friendships`,
+  `spaces`, `space_members`, `space_goals`, `messages`, `public_profiles`, `leaderboard`,
+  `friend_activity`, `space_leaderboard`, RPCs (`abover_username_available`,
+  `abover_send_friend_request`, `abover_respond_friend_request`, `abover_create_space`,
+  `abover_join_space`, `abover_rotate_invite`) and adds chat/goals to Realtime.
 
-ABOVER is designed for one owner:
+Security is enforced in Postgres with RLS:
 
-- A database trigger on `auth.users` rejects any second signup.
-- `/login` calls `abover_has_account()` and shows **Create your account** only when no account exists; afterwards it is login-only.
-- Sessions persist via Supabase Auth (`persistSession`, `autoRefreshToken`) and restore automatically on reload.
-- Password recovery uses Supabase's reset email flow (`/forgot-password` → `/reset-password`).
-
-The ownership model (`user_id = auth.uid()`) is already multi-user-ready if that ever changes.
+- Profiles are private rows; a public view exposes only `id, username, display_name, avatar_url,
+  bio, status_text, last_seen, created_at`.
+- Spaces and their goals/messages are readable only by members.
+- Direct messages are readable only by sender and recipient, and can only be sent between accepted
+  friends.
+- Task rows stay private; `friend_activity` exposes completed tasks only to accepted friends.
+- Invite codes are random, unique and resettable by the space owner.
 
 ## Local development
 
 ```bash
 npm install
-cp .env.example .env     # then fill in the two values
-npm run dev              # http://localhost:3000
+cp .env.example .env   # then fill in the two values
+npm run dev
 ```
 
-### Environment variables
+`.env` needs:
 
-| Variable | Where to find it |
-| --- | --- |
-| `VITE_SUPABASE_URL` | Supabase → Project Settings → API → Project URL |
-| `VITE_SUPABASE_ANON_KEY` | Supabase → Project Settings → API → anon / publishable key |
+```
+VITE_SUPABASE_URL=...
+VITE_SUPABASE_ANON_KEY=...
+```
 
-Both are public browser values; security comes from RLS. **Never** put a `service_role` key in this project — nothing needs it.
+The anon key is safe in the browser because every table is protected by RLS. Never put a service
+role key in a `VITE_` variable.
 
-### Database
-
-Apply the files in `supabase/migrations/` in order (SQL editor or Supabase CLI). The project is already migrated.
-
-### Build
+Build and typecheck:
 
 ```bash
+npm run build     # tsc --noEmit && vite build
 npm run typecheck
-npm run build
 ```
 
 ## Deployment
 
-The site is a static SPA with a tiny Worker that serves `env.ASSETS`:
-
-- `deploy/worker.js` — asset fetch handler
-- `deploy/manifest.json` — entrypoint, compatibility date, `assetsDirectory: ../dist`, `spa: true`
-
-```bash
-npm run build
-# then deploy deploy/manifest.json with the Sites deployer
-```
-
-Environment variables are inlined by Vite at build time. The deployed build was produced from the project's `.env`.
+`deploy/manifest.json` points Freebuff Sites at `dist` with `spa: true`; `deploy/worker.js` serves
+`env.ASSETS`. Deploy after `npm run build`, then publish the production environment.
 
 ## Verification performed
 
-Automated end-to-end checks ran against the production Supabase project with a temporary confirmed account (removed afterwards), plus a production build:
-
-```
-32/32 checks passed
-```
-
-Covered: password sign-in, session refresh, trigger-created profile/preferences, examination → calendar create/update/delete, task → calendar create/update/clearing, subtasks, categories, list + column + row creation, cell upsert idempotency (no duplicate cells), checklist item toggling, note create/update, profile and preference persistence, reminder RPC, second-signup rejection, anonymous RLS read/write denial, cascade deletes.
-
-Also verified: `tsc --noEmit` clean, `vite build` succeeds, deployed site loads.
-
-Not verified by automation: clicking through every UI flow in a browser (see limitations).
+- `tsc --noEmit` and `vite build` pass.
+- 18/18 API/RLS checks against the production Supabase project with three temporary accounts:
+  username signup returns a session, duplicate username detection, profile creation, email never
+  exposed by `public_profiles`, friend request → accept, space create → invite code → join, member
+  chat posting/reading, friend DMs, non-friend DM rejected by RLS, non-member cannot read a space
+  chat, and leaderboard reads.
+- Test accounts and their data were deleted afterwards.
+- The deployed site serves the built SPA and the login screen renders.
 
 ## Known limitations
 
-- **One account only, by design.** Registration is permanently closed after the first account.
-- **Email confirmation:** the Supabase project uses its default auth settings. If "Confirm email" is enabled you will receive a confirmation link; because no custom Site URL was configured in the Supabase dashboard, the redirect after confirming may land on `localhost`. The account is confirmed either way — open the deployed site and sign in. To skip confirmation entirely, turn off *Authentication → Providers → Email → Confirm email* in Supabase.
-- **Backup is export-only.** Settings downloads a complete JSON backup; importing a backup is not implemented.
-- **Reminders are in-app.** The notification centre is generated on demand from upcoming examinations and due tasks; there are no push/email notifications and no service worker.
-- **No offline queue.** Failed writes surface an error toast and autosave retries on the next edit; there is no background sync.
-- **Free-tier Supabase** projects pause when idle and resume on the next request.
+- **No password recovery.** Without an email there is no reset link; a forgotten password has to be
+  reset by an administrator in Supabase Auth. This is the trade-off for username-only accounts.
+- Chat uses Supabase Realtime and reconnects automatically, but there is no offline queue.
+- Presence is approximate: “online” means the profile was seen in the last five minutes.
+- Avatars are public images (unguessable paths); they are not access-controlled per friend.
+- Messages are not end-to-end encrypted; they are protected by database RLS in transit and at rest.
+- There is no push notification service; badges update while the app is open.
+- Delivered as a Freebuff Sites deployment, not Vercel.
+- The UI was built and API-tested; it was not clicked through end to end in a real browser after the
+  redesign.

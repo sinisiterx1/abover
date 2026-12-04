@@ -9,8 +9,21 @@ export interface Profile {
   display_name: string | null
   avatar_url: string | null
   bio: string | null
+  status_text: string | null
+  last_seen: string | null
   created_at: string
   updated_at: string
+}
+
+export interface PublicProfile {
+  id: string
+  username: string
+  display_name: string | null
+  avatar_url: string | null
+  bio: string | null
+  status_text: string | null
+  last_seen: string | null
+  created_at: string
 }
 
 export interface Preferences {
@@ -23,6 +36,7 @@ export interface Preferences {
   notifications: boolean
   reminder_days: number
   compact: boolean
+  sounds: boolean
   updated_at: string
 }
 
@@ -163,4 +177,73 @@ export interface AppNotification {
   dedupe_key: string | null
   read: boolean
   created_at: string
+}
+
+/* ---------------------------------------------------------------- social -- */
+
+export interface Friendship {
+  id: string
+  requester: string
+  addressee: string
+  status: 'pending' | 'accepted'
+  created_at: string
+  updated_at: string
+}
+
+export interface Space {
+  id: string
+  name: string
+  description: string | null
+  emoji: string
+  owner_id: string
+  invite_code: string
+  created_at: string
+}
+
+export interface SpaceMember {
+  space_id: string
+  user_id: string
+  role: 'owner' | 'member'
+  joined_at: string
+}
+
+export interface SpaceGoal {
+  id: string
+  space_id: string
+  title: string
+  note: string | null
+  target_date: string | null
+  created_by: string | null
+  completed: boolean
+  completed_by: string | null
+  completed_at: string | null
+  created_at: string
+}
+
+export interface Message {
+  id: string
+  space_id: string | null
+  sender_id: string
+  recipient_id: string | null
+  body: string
+  created_at: string
+}
+
+export interface LeaderboardRow {
+  id: string
+  username: string
+  display_name: string | null
+  avatar_url: string | null
+  status_text: string | null
+  xp: number
+  weekly_xp: number
+  tasks_done: number
+}
+
+export interface FriendActivity {
+  id: string
+  user_id: string
+  title: string
+  due_date: string | null
+  completed_at: string | null
 }

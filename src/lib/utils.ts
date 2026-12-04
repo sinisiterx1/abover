@@ -86,12 +86,12 @@ export function truncate(value: string, length = 120) {
 }
 
 export const ACCENTS = [
-  { id: 'plum', label: 'Plum', color: '#9A6B7B' },
-  { id: 'rose', label: 'Rose', color: '#C0697A' },
-  { id: 'sage', label: 'Sage', color: '#5F7D63' },
-  { id: 'ocean', label: 'Ocean', color: '#4A7396' },
-  { id: 'amber', label: 'Amber', color: '#B07B36' },
-  { id: 'graphite', label: 'Graphite', color: '#4B433D' },
+  { id: 'plum', label: 'Violet', color: '#7A5AF8' },
+  { id: 'rose', label: 'Rose', color: '#E1556F' },
+  { id: 'sage', label: 'Sage', color: '#4E8A6A' },
+  { id: 'ocean', label: 'Ocean', color: '#3E7BB6' },
+  { id: 'amber', label: 'Amber', color: '#C2862F' },
+  { id: 'graphite', label: 'Graphite', color: '#3D3A44' },
 ] as const
 
 export const PRIORITIES = [

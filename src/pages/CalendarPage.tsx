@@ -195,7 +195,7 @@ export default function CalendarPage() {
       <PageHeader
         eyebrow="Calendar"
         title={view === 'day' ? 'Your day' : heading}
-        subtitle="Everything dated lives here — created by hand or synced from your tasks and examinations."
+        subtitle="Everything dated lives here — created by hand or synced from your tasks."
         actions={
           <>
             <Segmented value={view} options={VIEW_OPTIONS} onChange={(next) => setView(next)} />
@@ -389,7 +389,7 @@ export default function CalendarPage() {
                 <EmptyState
                   icon={CalendarPlus}
                   title="A clear day"
-                  description="Nothing is scheduled for this date yet. Add an entry, or let tasks and examinations fill it."
+                  description="Nothing is scheduled for this date yet. Add an entry, or let dated tasks fill it."
                   action={
                     <Button onClick={() => openCreate(cursor)}>
                       <Plus className="h-4 w-4" /> Add to this day

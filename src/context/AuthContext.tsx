@@ -9,20 +9,46 @@ import {
 } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
+import { setSoundEnabled } from '../lib/sound'
 import type { Profile } from '../lib/types'
+
+/** Usernames are the only credential. Supabase Auth needs an email, so we
+ *  derive a private, non-routable one. It is never shown or emailed. */
+export const usernameToEmail = (username: string) =>
+  `${username.trim().toLowerCase()}@abover.app`
+
+export const USERNAME_PATTERN = /^[a-z0-9_]{3,20}$/
 
 interface AuthContextValue {
   session: Session | null
   user: User | null
   profile: Profile | null
   loading: boolean
-  signIn: (email: string, password: string) => Promise<{ error: string | null }>
+  signIn: (username: string, password: string) => Promise<{ error: string | null }>
+  signUp: (
+    username: string,
+    password: string,
+    displayName: string,
+  ) => Promise<{ error: string | null }>
   signOut: () => Promise<void>
   refreshProfile: () => Promise<void>
   updateProfile: (patch: Partial<Profile>) => Promise<{ error: string | null }>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
+
+function explainAuthError(message: string) {
+  const lower = message.toLowerCase()
+  if (lower.includes('invalid login credentials')) return 'That username or password is not right.'
+  if (lower.includes('already registered') || lower.includes('user already')) {
+    return 'That username is taken. Try another.'
+  }
+  if (lower.includes('database error')) {
+    return 'That username was just taken. Try another one.'
+  }
+  if (lower.includes('password')) return message
+  return message
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
@@ -35,7 +61,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.error('Failed to load profile', error.message)
       return
     }
-    setProfile(data as Profile | null)
+    if (!data) {
+      // Session for an account that no longer exists.
+      await supabase.auth.signOut()
+      setProfile(null)
+      return
+    }
+    setProfile(data as Profile)
+    if (typeof data.sounds === 'boolean') setSoundEnabled(data.sounds)
   }, [])
 
   useEffect(() => {
@@ -66,10 +99,53 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [loadProfile])
 
-  const signIn = useCallback(async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    return { error: error ? error.message : null }
+  const signIn = useCallback(async (username: string, password: string) => {
+    const uname = username.trim().toLowerCase()
+    if (!uname || !password) return { error: 'Enter your username and password.' }
+    const { error } = await supabase.auth.signInWithPassword({
+      email: usernameToEmail(uname),
+      password,
+    })
+    return { error: error ? explainAuthError(error.message) : null }
   }, [])
+
+  const signUp = useCallback(
+    async (username: string, password: string, displayName: string) => {
+      const uname = username.trim().toLowerCase()
+      if (!USERNAME_PATTERN.test(uname)) {
+        return { error: 'Usernames are 3–20 characters: letters, numbers or underscores.' }
+      }
+      if (password.length < 8) return { error: 'Use at least 8 characters for your password.' }
+
+      const { data: available, error: checkError } = await supabase.rpc('abover_username_available', {
+        p_username: uname,
+      })
+      if (checkError) return { error: explainAuthError(checkError.message) }
+      if (available === false) return { error: 'That username is taken. Try another.' }
+
+      const { data, error } = await supabase.auth.signUp({
+        email: usernameToEmail(uname),
+        password,
+        options: {
+          data: {
+            username: uname,
+            display_name: displayName.trim() || uname,
+          },
+        },
+      })
+      if (error) return { error: explainAuthError(error.message) }
+      if (!data.session) {
+        // Should not happen with auto-confirm on, but keep the door open.
+        const retry = await supabase.auth.signInWithPassword({
+          email: usernameToEmail(uname),
+          password,
+        })
+        if (retry.error) return { error: 'Account created — try signing in.' }
+      }
+      return { error: null }
+    },
+    [],
+  )
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut()
@@ -105,11 +181,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profile,
       loading,
       signIn,
+      signUp,
       signOut,
       refreshProfile,
       updateProfile,
     }),
-    [session, profile, loading, signIn, signOut, refreshProfile, updateProfile],
+    [session, profile, loading, signIn, signUp, signOut, refreshProfile, updateProfile],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

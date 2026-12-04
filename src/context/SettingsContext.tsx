@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { supabase } from '../lib/supabase'
+import { setSoundEnabled } from '../lib/sound'
 import { useAuth } from './AuthContext'
 import type { Preferences } from '../lib/types'
 
@@ -20,6 +21,7 @@ const DEFAULTS: Omit<Preferences, 'user_id' | 'updated_at'> = {
   notifications: true,
   reminder_days: 3,
   compact: false,
+  sounds: true,
 }
 
 interface SettingsContextValue {
@@ -90,6 +92,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     applyTheme(prefs.theme, prefs.accent, prefs.animations)
   }, [prefs.theme, prefs.accent, prefs.animations])
+
+  useEffect(() => {
+    setSoundEnabled(prefs.sounds)
+  }, [prefs.sounds])
 
   useEffect(() => {
     if (prefs.theme !== 'system') return

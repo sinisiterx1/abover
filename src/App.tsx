@@ -7,32 +7,37 @@ import { ToastProvider } from './context/ToastContext'
 import { AppShell } from './components/layout/AppShell'
 import { AppBootScreen, PageSkeleton } from './components/ui/PageSkeleton'
 import Login from './pages/Login'
-import ForgotPassword from './pages/ForgotPassword'
-import ResetPassword from './pages/ResetPassword'
 
-const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Home = lazy(() => import('./pages/Home'))
 const CalendarPage = lazy(() => import('./pages/CalendarPage'))
-const ListsPage = lazy(() => import('./pages/ListsPage'))
-const ListDetail = lazy(() => import('./pages/ListDetail'))
-const ExaminationsPage = lazy(() => import('./pages/ExaminationsPage'))
 const TasksPage = lazy(() => import('./pages/TasksPage'))
-const ChecklistsPage = lazy(() => import('./pages/ChecklistsPage'))
 const NotesPage = lazy(() => import('./pages/NotesPage'))
+const SpacesPage = lazy(() => import('./pages/SpacesPage'))
+const SpaceDetail = lazy(() => import('./pages/SpaceDetail'))
+const ChatPage = lazy(() => import('./pages/ChatPage'))
+const FriendsPage = lazy(() => import('./pages/FriendsPage'))
+const UserProfilePage = lazy(() => import('./pages/UserProfilePage'))
+const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
+const JoinSpacePage = lazy(() => import('./pages/JoinSpacePage'))
 
 function Protected({ children }: { children: React.ReactNode }) {
   const { session, loading } = useAuth()
   const location = useLocation()
   if (loading) return <AppBootScreen />
-  if (!session) return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  if (!session) {
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
+  }
   return <>{children}</>
 }
 
 function PublicOnly({ children }: { children: React.ReactNode }) {
   const { session, loading } = useAuth()
+  const location = useLocation()
+  const from = (location.state as { from?: string } | null)?.from
   if (loading) return <AppBootScreen />
-  if (session) return <Navigate to="/" replace />
+  if (session) return <Navigate to={from && from !== '/login' ? from : '/'} replace />
   return <>{children}</>
 }
 
@@ -41,7 +46,7 @@ function PageFade({ children }: { children: React.ReactNode }) {
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>
@@ -62,6 +67,14 @@ function Lazy({ children }: { children: React.ReactNode }) {
   )
 }
 
+function Page({ children }: { children: React.ReactNode }) {
+  return (
+    <PageFade>
+      <Lazy>{children}</Lazy>
+    </PageFade>
+  )
+}
+
 function AppRoutes() {
   return (
     <Routes>
@@ -73,8 +86,16 @@ function AppRoutes() {
           </PublicOnly>
         }
       />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
-      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route
+        path="/join/:code"
+        element={
+          <Protected>
+            <Lazy>
+              <JoinSpacePage />
+            </Lazy>
+          </Protected>
+        }
+      />
       <Route
         element={
           <Protected>
@@ -84,106 +105,19 @@ function AppRoutes() {
           </Protected>
         }
       >
-        <Route
-          index
-          element={
-            <PageFade>
-              <Lazy>
-                <Dashboard />
-              </Lazy>
-            </PageFade>
-          }
-        />
-        <Route
-          path="calendar"
-          element={
-            <PageFade>
-              <Lazy>
-                <CalendarPage />
-              </Lazy>
-            </PageFade>
-          }
-        />
-        <Route
-          path="lists"
-          element={
-            <PageFade>
-              <Lazy>
-                <ListsPage />
-              </Lazy>
-            </PageFade>
-          }
-        />
-        <Route
-          path="lists/:listId"
-          element={
-            <PageFade>
-              <Lazy>
-                <ListDetail />
-              </Lazy>
-            </PageFade>
-          }
-        />
-        <Route
-          path="examinations"
-          element={
-            <PageFade>
-              <Lazy>
-                <ExaminationsPage />
-              </Lazy>
-            </PageFade>
-          }
-        />
-        <Route
-          path="tasks"
-          element={
-            <PageFade>
-              <Lazy>
-                <TasksPage />
-              </Lazy>
-            </PageFade>
-          }
-        />
-        <Route
-          path="checklists"
-          element={
-            <PageFade>
-              <Lazy>
-                <ChecklistsPage />
-              </Lazy>
-            </PageFade>
-          }
-        />
-        <Route
-          path="notes"
-          element={
-            <PageFade>
-              <Lazy>
-                <NotesPage />
-              </Lazy>
-            </PageFade>
-          }
-        />
-        <Route
-          path="profile"
-          element={
-            <PageFade>
-              <Lazy>
-                <ProfilePage />
-              </Lazy>
-            </PageFade>
-          }
-        />
-        <Route
-          path="settings"
-          element={
-            <PageFade>
-              <Lazy>
-                <SettingsPage />
-              </Lazy>
-            </PageFade>
-          }
-        />
+        <Route index element={<Page><Home /></Page>} />
+        <Route path="tasks" element={<Page><TasksPage /></Page>} />
+        <Route path="calendar" element={<Page><CalendarPage /></Page>} />
+        <Route path="notes" element={<Page><NotesPage /></Page>} />
+        <Route path="spaces" element={<Page><SpacesPage /></Page>} />
+        <Route path="spaces/:spaceId" element={<Page><SpaceDetail /></Page>} />
+        <Route path="chat" element={<Page><ChatPage /></Page>} />
+        <Route path="chat/:thread" element={<Page><ChatPage /></Page>} />
+        <Route path="friends" element={<Page><FriendsPage /></Page>} />
+        <Route path="u/:username" element={<Page><UserProfilePage /></Page>} />
+        <Route path="leaderboard" element={<Page><LeaderboardPage /></Page>} />
+        <Route path="profile" element={<Page><ProfilePage /></Page>} />
+        <Route path="settings" element={<Page><SettingsPage /></Page>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

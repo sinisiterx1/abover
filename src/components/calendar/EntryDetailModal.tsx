@@ -135,8 +135,8 @@ export function EntryDetailModal({
 
         {entry.source_type === 'examination' && (
           <div className="rounded-xl border border-line bg-raised/50 p-3.5 text-xs leading-relaxed text-muted">
-            This entry is linked to your Examination Centre. Edit it there and the calendar updates
-            automatically — no duplicates.
+            This is an older study entry. New entries are created directly in the calendar or from a
+            dated task.
           </div>
         )}
         {entry.source_type === 'task' && (
@@ -156,18 +156,6 @@ export function EntryDetailModal({
                 <Trash2 className="h-4 w-4" /> Delete
               </Button>
             </>
-          )}
-
-          {entry.source_type === 'examination' && (
-            <Button
-              variant="soft"
-              onClick={() => {
-                navigate('/examinations')
-                onClose()
-              }}
-            >
-              <ExternalLink className="h-4 w-4" /> Open examination centre
-            </Button>
           )}
 
           {entry.source_type === 'task' && (

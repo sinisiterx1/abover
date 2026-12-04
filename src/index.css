@@ -4,42 +4,42 @@
 
 @layer base {
   :root {
-    --bg: 36 33% 97%;
+    --bg: 40 20% 97%;
     --surface: 0 0% 100%;
-    --raised: 33 30% 95%;
-    --ink: 24 16% 13%;
-    --muted: 28 9% 44%;
-    --line: 30 16% 88%;
-    --accent: 340 23% 47%;
-    --accent-soft: 340 40% 94%;
+    --raised: 40 16% 94%;
+    --ink: 250 10% 12%;
+    --muted: 250 5% 46%;
+    --line: 40 12% 89%;
+    --accent: 252 66% 58%;
+    --accent-soft: 252 100% 96%;
     --accent-ink: 0 0% 100%;
-    --gold: 38 42% 55%;
+    --gold: 38 55% 52%;
   }
 
   .dark {
-    --bg: 24 11% 7%;
-    --surface: 24 9% 10%;
-    --raised: 24 8% 14%;
-    --ink: 36 24% 94%;
-    --muted: 30 8% 62%;
-    --line: 24 8% 20%;
-    --accent: 340 34% 68%;
-    --accent-soft: 340 16% 18%;
-    --accent-ink: 340 30% 10%;
-    --gold: 38 45% 66%;
+    --bg: 250 9% 7%;
+    --surface: 250 8% 10%;
+    --raised: 250 7% 14%;
+    --ink: 40 18% 95%;
+    --muted: 250 5% 62%;
+    --line: 250 7% 19%;
+    --accent: 252 80% 72%;
+    --accent-soft: 252 28% 19%;
+    --accent-ink: 252 40% 10%;
+    --gold: 38 55% 65%;
   }
 
-  [data-accent='rose'] { --accent: 352 42% 55%; --accent-soft: 352 48% 95%; }
-  [data-accent='sage'] { --accent: 148 20% 40%; --accent-soft: 148 24% 93%; }
-  [data-accent='ocean'] { --accent: 205 38% 44%; --accent-soft: 205 40% 94%; }
-  [data-accent='amber'] { --accent: 30 52% 45%; --accent-soft: 34 60% 93%; }
-  [data-accent='graphite'] { --accent: 28 9% 30%; --accent-soft: 30 12% 92%; }
+  [data-accent='rose'] { --accent: 350 65% 55%; --accent-soft: 350 100% 97%; }
+  [data-accent='sage'] { --accent: 152 34% 37%; --accent-soft: 152 44% 95%; }
+  [data-accent='ocean'] { --accent: 208 58% 45%; --accent-soft: 208 80% 96%; }
+  [data-accent='amber'] { --accent: 32 74% 45%; --accent-soft: 34 100% 95%; }
+  [data-accent='graphite'] { --accent: 250 8% 28%; --accent-soft: 250 10% 94%; }
 
-  .dark[data-accent='rose'] { --accent: 352 48% 70%; --accent-soft: 352 18% 19%; }
-  .dark[data-accent='sage'] { --accent: 148 24% 62%; --accent-soft: 148 14% 17%; }
-  .dark[data-accent='ocean'] { --accent: 205 44% 66%; --accent-soft: 205 18% 18%; }
-  .dark[data-accent='amber'] { --accent: 34 55% 66%; --accent-soft: 32 20% 17%; }
-  .dark[data-accent='graphite'] { --accent: 30 10% 78%; --accent-soft: 30 6% 18%; }
+  .dark[data-accent='rose'] { --accent: 350 80% 72%; --accent-soft: 350 24% 19%; }
+  .dark[data-accent='sage'] { --accent: 152 40% 62%; --accent-soft: 152 16% 17%; }
+  .dark[data-accent='ocean'] { --accent: 208 70% 68%; --accent-soft: 208 24% 18%; }
+  .dark[data-accent='amber'] { --accent: 34 80% 66%; --accent-soft: 32 22% 17%; }
+  .dark[data-accent='graphite'] { --accent: 250 8% 76%; --accent-soft: 250 6% 18%; }
 
   * { -webkit-tap-highlight-color: transparent; }
 
@@ -51,7 +51,7 @@
     overscroll-behavior-y: none;
   }
 
-  h1, h2, h3 { @apply font-display tracking-[-0.02em]; }
+  h1, h2, h3 { @apply font-display font-semibold tracking-[-0.025em]; }
 
   ::selection { background: hsl(var(--accent) / 0.22); }
 
@@ -73,18 +73,19 @@
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-line/80 bg-surface shadow-soft;
+    @apply rounded-2xl border border-line/80 bg-surface;
+    box-shadow: 0 1px 2px hsl(var(--ink) / 0.03), 0 12px 32px -28px hsl(var(--ink) / 0.3);
   }
 
   .card-pad { @apply p-5 sm:p-6; }
 
   .btn {
     @apply inline-flex select-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium
-      transition-all duration-200 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50
+      transition-all duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50
       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2
       focus-visible:ring-offset-bg;
   }
-  .btn-primary { @apply bg-accent text-accent-ink shadow-soft hover:opacity-90; }
+  .btn-primary { @apply bg-accent text-accent-ink hover:opacity-90; }
   .btn-soft { @apply bg-accent-soft text-accent hover:bg-accent-soft/70; }
   .btn-ghost { @apply text-ink hover:bg-raised; }
   .btn-outline { @apply border border-line bg-surface text-ink hover:bg-raised; }
@@ -92,30 +93,25 @@
   .btn-sm { @apply rounded-lg px-3 py-1.5 text-[13px]; }
 
   .input {
-    @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70
-      transition-all duration-200 focus:border-accent/50 focus:outline-none focus:ring-4 focus:ring-accent/10;
+    @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60
+      transition-all duration-150 focus:border-accent/50 focus:outline-none focus:ring-4 focus:ring-accent/10;
   }
-  .label { @apply mb-1.5 block text-xs font-medium uppercase tracking-[0.08em] text-muted; }
+  .label { @apply mb-1.5 block text-[11px] font-medium uppercase tracking-[0.1em] text-muted; }
 
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-muted;
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-muted;
   }
 
   .icon-btn {
-    @apply inline-flex h-9 w-9 items-center justify-center rounded-xl text-muted transition-all duration-200
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-xl text-muted transition-all duration-150
       hover:bg-raised hover:text-ink active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40;
   }
 
   .nav-link {
-    @apply relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted transition-all duration-200
-      hover:bg-raised hover:text-ink;
+    @apply relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium text-muted
+      transition-all duration-150 hover:bg-raised hover:text-ink;
   }
   .nav-link-active { @apply bg-accent-soft text-accent hover:bg-accent-soft; }
-  .nav-link-active::before {
-    content: '';
-    @apply absolute left-0 h-5 w-[3px] rounded-full bg-accent;
-    transform: translateX(-0.65rem);
-  }
 
   .skeleton {
     @apply rounded-xl bg-line/60;
@@ -126,6 +122,9 @@
 
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  .bubble-me { @apply rounded-2xl rounded-br-md bg-accent text-accent-ink; }
+  .bubble-them { @apply rounded-2xl rounded-bl-md border border-line bg-surface text-ink; }
 }
 
 /* Rich text editor + note content */
